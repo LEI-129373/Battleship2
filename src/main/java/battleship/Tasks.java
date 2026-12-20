@@ -3,10 +3,6 @@ package battleship;
 import java.util.Scanner;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.nio.file.Path;
-import java.io.IOException;
 
 /**
  * The type Tasks.
@@ -21,34 +17,26 @@ public class Tasks {
 	/**
 	 * Strings to be used by the user
 	 */
-	private static final String AJUDA = "ajuda";
-	private static final String GERAFROTA = "gerafrota";
-	private static final String LEFROTA = "lefrota";
-	private static final String DESISTIR = "desisto";
-	private static final String RAJADA = "rajada";
-	private static final String TIROS = "tiros";
-	private static final String MAPA = "mapa";
-	private static final String STATUS = "estado";
-	private static final String SIMULA = "simula";
-	private static final String PDF = "pdf";
-	private static final String GUARDAR = "guardar";
-	private static final String GRAFICO = "grafico";
-	private static final String CLASSIFICACAO = "classificacao";
-	private static final String MSG_SEM_PARTIDA = "Primeiro tens de criar uma partida!";
-
-	/**
-	 * Estado da partida em curso: a frota do jogador e o jogo.
-	 */
-	private static final class Sessao {
-		private IFleet fleet;
-		private IGame game;
-	}
+	static final String AJUDA = "ajuda";
+	static final String GERAFROTA = "gerafrota";
+	static final String LEFROTA = "lefrota";
+	static final String DESISTIR = "desisto";
+	static final String RAJADA = "rajada";
+	static final String TIROS = "tiros";
+	static final String MAPA = "mapa";
+	static final String STATUS = "estado";
+	static final String SIMULA = "simula";
+	static final String PDF = "pdf";
+	static final String GUARDAR = "guardar";
+	static final String GRAFICO = "grafico";
+	static final String CLASSIFICACAO = "classificacao";
+	static final String MSG_SEM_PARTIDA = "Primeiro tens de criar uma partida!";
 
 	/**
 	 * This task also tests the fighting element of a round of three shots
 	 */
 	public static void menu() {
-		Sessao sessao = new Sessao();
+		ComandosMenu.Sessao sessao = new ComandosMenu.Sessao();
 		menuHelp();
 
 		System.out.print("> ");
@@ -56,137 +44,11 @@ public class Tasks {
 		ClassificacaoJogos classificacao = new ClassificacaoJogos();
 		String command = in.next();
 		while (!command.equals(DESISTIR)) {
-			executarComando(command, in, sessao, classificacao);
+			ComandosMenu.executarComando(command, in, sessao, classificacao);
 			System.out.print("> ");
 			command = in.next();
 		}
 		System.out.println(GOODBYE_MESSAGE);
-	}
-
-	/**
-	 * Executa um comando do menu.
-	 */
-	private static void executarComando(String command, Scanner in, Sessao sessao,
-										ClassificacaoJogos classificacao) {
-		switch (command) {
-			case GERAFROTA -> novaPartida(sessao, Fleet.createRandom());
-			case LEFROTA -> novaPartida(sessao, LeitorFrota.buildFleet(in));
-			case STATUS -> mostrarEstado(sessao);
-			case MAPA -> mostrarMapa(sessao);
-			case RAJADA -> rajada(sessao, in, classificacao);
-			case SIMULA -> simular(sessao, classificacao);
-			case TIROS -> mostrarTiros(sessao);
-			case AJUDA -> menuHelp();
-			case PDF -> exportarPdf(sessao.game);
-			case GUARDAR -> guardarPartida(sessao.game);
-			case GRAFICO -> mostrarGrafico(sessao.game);
-			case CLASSIFICACAO -> System.out.println(classificacao.apresentar());
-			default -> System.out.println("Que comando é esse??? Repete ...");
-		}
-	}
-
-	private static void novaPartida(Sessao sessao, IFleet fleet) {
-		sessao.fleet = fleet;
-		sessao.game = new Game(fleet);
-		sessao.game.printMyBoard(false, true);
-	}
-
-	private static void mostrarEstado(Sessao sessao) {
-		if (sessao.fleet != null)
-			sessao.fleet.printStatus();
-	}
-
-	private static void mostrarMapa(Sessao sessao) {
-		if (sessao.fleet != null)
-			sessao.game.printMyBoard(false, true);
-	}
-
-	private static void rajada(Sessao sessao, Scanner in, ClassificacaoJogos classificacao) {
-		if (sessao.game != null) {
-			sessao.game.readEnemyFire(in);
-			sessao.fleet.printStatus();
-			sessao.game.printMyBoard(true, false);
-
-			sessao.game = terminarPartidaSeAcabou(sessao.game, classificacao);
-		}
-	}
-
-	private static void simular(Sessao sessao, ClassificacaoJogos classificacao) {
-		if (sessao.game != null) {
-			while (sessao.game.getRemainingShips() > 0) {
-				sessao.game.randomEnemyFire();
-				sessao.fleet.printStatus();
-				sessao.game.printMyBoard(true, false);
-				esperar(3000);
-			}
-
-			sessao.game = terminarPartidaSeAcabou(sessao.game, classificacao);
-		}
-	}
-
-	private static void esperar(long millis) {
-		try {
-			Thread.sleep(millis);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt(); // Best practice: restore interrupt status
-		}
-	}
-
-	private static void mostrarTiros(Sessao sessao) {
-		if (sessao.game != null)
-			sessao.game.printMyBoard(true, true);
-	}
-
-	private static void exportarPdf(IGame game) {
-		if (game != null) {
-			try {
-				HistoricoPdf.exportar(game, Path.of("historico.pdf"));
-				System.out.println("PDF criado com sucesso!");
-			} catch (IOException e) {
-				System.out.println("Erro ao criar PDF: " + e.getMessage());
-			}
-		} else {
-			System.out.println("Primeiro tens de criar uma frota!");
-		}
-	}
-
-	private static void mostrarGrafico(IGame game) {
-		if (game != null) {
-			TabuleiroGrafico.mostrar(game, true);
-		} else {
-			System.out.println(MSG_SEM_PARTIDA);
-		}
-	}
-
-	private static @Nullable IGame terminarPartidaSeAcabou(IGame game, ClassificacaoJogos classificacao) {
-		if (game.getRemainingShips() == 0) {
-			game.over();
-			classificacao.registarVitoria("Adversario");
-			System.out.println("Partida terminada! Vitória registada.");
-			game = null;
-		}
-		return game;
-	}
-
-	private static void guardarPartida(IGame game) {
-		if (game != null) {
-			try {
-				HistoricoSqlite bd = new HistoricoSqlite(
-						Path.of("partidas.db")
-				);
-
-				long id = bd.guardar(
-						game,
-						new HistoricoSqlite.Participantes("Jogador", "Adversario", null));
-
-				System.out.println("Partida guardada com sucesso! ID: " + id);
-
-			} catch (java.sql.SQLException e) {
-				System.out.println("Erro ao guardar: " + e.getMessage());
-			}
-		} else {
-			System.out.println(MSG_SEM_PARTIDA);
-		}
 	}
 
 	/**
