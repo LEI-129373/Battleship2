@@ -53,7 +53,7 @@
 		<junit.jupiterplatform.version>1.10.2</junit.jupiterplatform.version>
 		<maven.surefire.version>3.1.2</maven.surefire.version>
 		<maven.shade.version>3.5.0</maven.shade.version>
-		<apache.log4j.version>2.20.0</apache.log4j.version>
+		<apache.log4j.version>2.25.4</apache.log4j.version>
 		<jackson.version>2.18.11</jackson.version>
 		<allure.version>2.31.0</allure.version>
 		<jetbrains.annotations.version>26.1.0</jetbrains.annotations.version>
