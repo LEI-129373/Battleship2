@@ -3,6 +3,7 @@
 ![Java CI with Maven](https://github.com/LEI-129373/Battleship2/actions/workflows/maven.yml/badge.svg)
 ![Java Version](https://img.shields.io/badge/Java-17%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
+![Bónus](https://img.shields.io/badge/B%C3%B3nus-G%20conclu%C3%ADdo-gold)
 
 > A modern take on the classic naval warfare game, designed for the XVII century setting with updated software engineering patterns.
 
@@ -23,6 +24,41 @@ curl -X POST https://battleship-tp03-ad4eb.containers.snapdeploy.app/register \
 > ⏱️ **Nota:** o servidor está alojado no plano gratuito do SnapDeploy, por isso adormece após 15 minutos sem uso. O primeiro pedido depois disso pode demorar cerca de 1 minuto a responder.
 
 A imagem Docker usada é [`lei98455/battleship-game:latest`](https://hub.docker.com/r/lei98455/battleship-game), publicada automaticamente no Docker Hub pela pipeline de CI/CD.
+
+---
+
+## 🏆 Bónus — Operação na nuvem e simulação socio-técnica
+
+| Etapa | Estado | Evidência |
+|:---|:---:|:---|
+| G.1 – Conta no SnapDeploy | ✅ | Plano gratuito |
+| G.2 – Contentor em execução a partir do Docker Hub | ✅ | [URL público](https://battleship-tp03-ad4eb.containers.snapdeploy.app) |
+| G.3 – URL no README e no GitHub Pages | ✅ | Secção acima e [GitHub Pages](https://lei-129373.github.io/Battleship2/) |
+| G.4 – Exercício inter-grupos | ✅ | Testes ao jogo do **GrupoTP05_LEI-1** |
+| G.5 / G.6 – *Bug reports* submetidos | ✅ | [Issues no repositório do TP05](https://github.com/LEI-129329/Battleship2/issues) |
+| G.7 – Triagem dos *issues* recebidos | 🔄 | [Issues deste repositório](../../issues) |
+
+### 🤝 Grupo parceiro: GrupoTP05_LEI-1
+
+📦 Repositório testado: **[LEI-129329/Battleship2](https://github.com/LEI-129329/Battleship2)**
+
+Como o grupo parceiro não disponibilizou um URL público, a aplicação foi testada como utilizador final **construindo e executando localmente a imagem Docker** do repositório deles (`docker build --platform linux/amd64` + `docker run -p 8082:8080`). Os pedidos foram enviados à API REST com `curl`, seguindo o contrato do `STUDENT_API.md`: registo, rajadas válidas, tiros repetidos, posições fora do tabuleiro, número errado de tiros, `gameId` inexistente, JSON mal formado, entre outros.
+
+### 🐞 *Issues* submetidos (redigidos com apoio de um LLM)
+
+Cada *issue* segue a estrutura **Passos para Reproduzir · Comportamento Esperado · Comportamento Atual · Ambiente de Teste**.
+
+| Membro | *Issues* submetidos |
+|:---|:---|
+| Carmen González (98455) | [Ver *issues*](https://github.com/LEI-129329/Battleship2/issues?q=author%3ALEI-98455) — tiros repetidos entre turnos não devolvem `REPEATED`; posição fora do tabuleiro rejeita a rajada inteira |
+| Cíntia Brandão (123282) | [Ver *issues*](https://github.com/LEI-129329/Battleship2/issues?q=author%3ALEI-123282) — `shipType` não respeita o contrato da API; imagem Docker não se constrói em ARM64 |
+| Aloísio Ferreira (129373) | [Ver *issues*](https://github.com/LEI-129329/Battleship2/issues?q=author%3ALEI-129373) — *endpoint* de teste `/win` ativo em produção; instruções do README incorretas |
+
+### 🔍 Triagem dos *issues* recebidos
+
+O URL da nossa aplicação e o guia [STUDENT_API.md](STUDENT_API.md) foram partilhados com o grupo parceiro. Os *issues* que nos forem submetidos são analisados com apoio de um LLM, a partir da descrição do erro, para identificar as classes ou *commits* recentes que possam estar na origem do problema. A análise fica registada como comentário em cada *issue*, no separador [Issues](../../issues) deste repositório.
+
+---
 
 # 📼 Vídeo
 https://youtu.be/-Jo4VVeibHw
