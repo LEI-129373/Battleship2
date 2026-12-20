@@ -5,6 +5,25 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 > A modern take on the classic naval warfare game, designed for the XVII century setting with updated software engineering patterns.
+
+## 🚀 Aplicação em produção (SnapDeploy)
+
+O servidor do jogo está disponível publicamente em:
+
+### 👉 **[https://battleship-tp03-ad4eb.containers.snapdeploy.app](https://battleship-tp03-ad4eb.containers.snapdeploy.app)**
+
+A aplicação é uma **API REST** (Spring Boot), sem página web: ao abrir o URL no navegador aparece uma página de erro, o que é normal. Para jogar contra o servidor, siga o guia [STUDENT_API.md](STUDENT_API.md), começando pelo registo:
+
+```bash
+curl -X POST https://battleship-tp03-ad4eb.containers.snapdeploy.app/register \
+  -H "Content-Type: application/json" \
+  -d '{"playerName":"OSeuNome","callbackUrl":"http://o-seu-ip:9090"}'
+```
+
+> ⏱️ **Nota:** o servidor está alojado no plano gratuito do SnapDeploy, por isso adormece após 15 minutos sem uso. O primeiro pedido depois disso pode demorar cerca de 1 minuto a responder.
+
+A imagem Docker usada é [`lei98455/battleship-game:latest`](https://hub.docker.com/r/lei98455/battleship-game), publicada automaticamente no Docker Hub pela pipeline de CI/CD.
+
 # 📼 Vídeo
 https://youtu.be/-Jo4VVeibHw
 
