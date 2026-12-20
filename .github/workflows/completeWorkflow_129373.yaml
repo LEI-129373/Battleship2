@@ -1,80 +1,116 @@
-name: Complete Workflow
+name: Pipeline completa de CI/CD 129373
 
+# Corre sempre que há um push para o ramo main
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
+# Permite ao workflow fazer push da pasta docs (GitHub Pages)
 permissions:
   contents: write
 
+# >>> Altera estes dois valores para os que aparecem no SonarQube Cloud <<<
+env:
+  SONAR_ORGANIZATION: lei-129373
+  SONAR_PROJECT_KEY: LEI-129373_Battleship2
+
 jobs:
-  ci-cd:
+  pipeline-129373:
     runs-on: ubuntu-latest
-    env:
-      MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5 -Dmaven.wagon.http.retryHandler.requestSentEnabled=true"
 
     steps:
       # 1. Checkout do código
-      - uses: actions/checkout@v4
+      - name: 1. Checkout do código
+        uses: actions/checkout@v5
         with:
-          fetch-depth: 0
+          fetch-depth: 0   # histórico completo, necessário para o SonarQube
 
-      - uses: actions/setup-java@v4
+      - name: Instalar o Java 21
+        uses: actions/setup-java@v5
         with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: 'maven'
-
-      # Evitar erro 429 Too Many Requests usando o espelho do Google para o Maven Central
-      - name: Configure Maven Central Mirror
-        run: |
-          mkdir -p ~/.m2
-          cat << 'EOF' > ~/.m2/settings.xml
-          <settings>
-            <mirrors>
-              <mirror>
-                <id>google-maven-central</id>
-                <name>GCS Maven Central mirror</name>
-                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
-                <mirrorOf>central</mirrorOf>
-              </mirror>
-            </mirrors>
-          </settings>
-          EOF
+          distribution: temurin
+          java-version: "21"
+          cache: maven
 
       # 2. Verificar dependências
-      - run: mvn -B dependency:resolve
+      - name: 2. Verificar dependências
+        run: mvn -B dependency:resolve dependency:tree
 
       # 3. Compilar o projeto
-      - run: mvn -B clean compile
+      - name: 3. Compilar (mvn clean compile)
+        run: mvn -B clean compile
 
-      # 4. Testes unitários
-      - run: mvn -B test
+      # 4. Executar os testes unitários
+      - name: 4. Testes unitários (mvn test)
+        run: mvn -B test
 
-      # 5. Qualidade no SonarQube Cloud (Quality Gate)
-      - env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # 5. Validar a qualidade do código no SonarQube Cloud (Quality Gate)
+      - name: 5. SonarQube Cloud – análise e Quality Gate
+        env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_ORGANIZATION: ${{ secrets.SONAR_ORGANIZATION }}
-          SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
-        run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.organization="$SONAR_ORGANIZATION" -Dsonar.projectKey="$SONAR_PROJECT_KEY" -Dsonar.qualitygate.wait=true
+        run: >
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
+          -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }}
+          -Dsonar.qualitygate.wait=true
 
-      # 6 & 7. Build e publicação da imagem Docker no Docker Hub
-      - uses: docker/login-action@v3
+      # 6. Construir a imagem Docker (e 7. publicar no Docker Hub)
+      - name: Preparar QEMU (imagens para várias arquiteturas)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Preparar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no Docker Hub
+        uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          username: ${{ secrets.DOCKERHUB_USERNAME_129373 }}
+          password: ${{ secrets.DOCKERHUB_TOKEN_129373 }}
 
-      - uses: docker/build-push-action@v5
+      - name: 6 e 7. Construir a imagem Docker e publicar no Docker Hub
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ secrets.DOCKERHUB_USERNAME_129373 }}/battleship-game:latest
 
-      # 8. Atualizar documentação no GitHub Pages
-      - run: mvn -B site javadoc:javadoc
+      # 8. Atualizar a documentação no GitHub Pages
+      - name: 8a. Gerar o site do Maven (pasta docs)
+        run: mvn -B site
 
-      - uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs
+      - name: 8b. Repor a página principal feita a partir do README
+        run: git checkout -- docs/index.html
+
+      - name: 8c. Gerar o Javadoc para docs/apidocs
+        run: |
+          mvn -B javadoc:javadoc -Ddoclint=none -Dmaven.javadoc.failOnError=false
+          mkdir -p docs/apidocs
+          if [ -d target/reports/apidocs ]; then
+            cp -r target/reports/apidocs/. docs/apidocs/
+          else
+            cp -r target/site/apidocs/. docs/apidocs/
+          fi
+
+      - name: 8d. Publicar a pasta docs no GitHub Pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "A documentação não mudou."
+          else
+            git commit -m "docs: atualizar GitHub Pages (129373) [skip ci]"
+            # Descartar alterações que o build deixou fora da pasta docs
+            # (o commit da documentação já está feito e não é afetado)
+            git reset --hard HEAD
+            # Outros membros do grupo podem ter atualizado a pasta docs entretanto:
+            # vai buscar a versão mais recente e tenta enviar até 3 vezes
+            for i in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push && exit 0
+              sleep 10
+            done
+            exit 1
+          fi
