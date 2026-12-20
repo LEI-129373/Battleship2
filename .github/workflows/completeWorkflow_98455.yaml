@@ -103,6 +103,9 @@ jobs:
             echo "A documentação não mudou."
           else
             git commit -m "docs: atualizar GitHub Pages (98455) [skip ci]"
+            # Descartar alterações que o build deixou fora da pasta docs
+            # (o commit da documentação já está feito e não é afetado)
+            git reset --hard HEAD
             # Outros membros do grupo podem ter atualizado a pasta docs entretanto:
             # vai buscar a versão mais recente e tenta enviar até 3 vezes
             for i in 1 2 3; do
