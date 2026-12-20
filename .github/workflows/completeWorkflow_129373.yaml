@@ -10,6 +10,8 @@ permissions:
 jobs:
   ci-cd:
     runs-on: ubuntu-latest
+    env:
+      MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5 -Dmaven.wagon.http.retryHandler.requestSentEnabled=true"
 
     steps:
       # 1. Checkout do código
@@ -23,20 +25,37 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
+      # Evitar erro 429 Too Many Requests usando o espelho do Google para o Maven Central
+      - name: Configure Maven Central Mirror
+        run: |
+          mkdir -p ~/.m2
+          cat << 'EOF' > ~/.m2/settings.xml
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>GCS Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
+
       # 2. Verificar dependências
-      - run: mvn dependency:resolve
+      - run: mvn -B dependency:resolve
 
       # 3. Compilar o projeto
-      - run: mvn clean compile
+      - run: mvn -B clean compile
 
       # 4. Testes unitários
-      - run: mvn test
+      - run: mvn -B test
 
       # 5. Qualidade no SonarQube Cloud (Quality Gate)
       - env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }} -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }} -Dsonar.qualitygate.wait=true
+        run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }} -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }} -Dsonar.qualitygate.wait=true
 
       # 6 & 7. Build e publicação da imagem Docker no Docker Hub
       - uses: docker/login-action@v3
@@ -51,7 +70,7 @@ jobs:
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
 
       # 8. Atualizar documentação no GitHub Pages
-      - run: mvn site javadoc:javadoc
+      - run: mvn -B site javadoc:javadoc
 
       - uses: peaceiris/actions-gh-pages@v4
         with:
