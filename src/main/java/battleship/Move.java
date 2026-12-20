@@ -54,7 +54,7 @@ public class Move implements IMove {
 			printEnemyFireSummary(summary, outsideShots);
 		}
 
-		Map<String, Object> response = buildEnemyFireResponse(summary, outsideShots);
+		Map<String, Object> response = RespostaJogada.construir(summary, outsideShots);
 		String jsonString = serializeResponse(response);
 
 		System.out.println(jsonString);
@@ -216,64 +216,6 @@ public class Move implements IMove {
 		}
 	}
 
-	private Map<String, Object> buildEnemyFireResponse(
-			FireSummary summary,
-			int outsideShots) {
-
-		Map<String, Object> response = new HashMap<>();
-
-		response.put("validShots", summary.getValidShots());
-		response.put("outsideShots", outsideShots);
-		response.put("repeatedShots", summary.getRepeatedShots());
-		response.put("missedShots", summary.getMissedShots());
-
-		response.put("sunkBoats", buildSunkBoats(summary.getSunkBoatsCount()));
-
-		response.put(
-				"hitsOnBoats",
-				buildBoatHits(summary.getHitsPerBoat(), summary.getSunkBoatsCount())
-		);
-
-		return response;
-	}
-
-	private List<Map<String, Object>> buildSunkBoats(
-			Map<String, Integer> sunkBoatsCount) {
-
-		List<Map<String, Object>> sunkBoats = new ArrayList<>();
-
-		for (Map.Entry<String, Integer> entry : sunkBoatsCount.entrySet()) {
-			Map<String, Object> boat = new HashMap<>();
-
-			boat.put("type", entry.getKey());
-			boat.put("count", entry.getValue());
-
-			sunkBoats.add(boat);
-		}
-
-		return sunkBoats;
-	}
-
-	private List<Map<String, Object>> buildBoatHits(
-			Map<String, Integer> hitsPerBoat,
-			Map<String, Integer> sunkBoatsCount) {
-
-		List<Map<String, Object>> boatHits = new ArrayList<>();
-
-		for (Map.Entry<String, Integer> entry : hitsPerBoat.entrySet()) {
-			if (!sunkBoatsCount.containsKey(entry.getKey())) {
-				Map<String, Object> boat = new HashMap<>();
-
-				boat.put("type", entry.getKey());
-				boat.put("hits", entry.getValue());
-
-				boatHits.add(boat);
-			}
-		}
-
-		return boatHits;
-	}
-
 	private String serializeResponse(Map<String, Object> response) {
 		ObjectMapper objectMapper = new ObjectMapper();
 		objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
@@ -287,7 +229,7 @@ public class Move implements IMove {
 		}
 	}
 
-	private static class FireSummary {
+	static class FireSummary {
 		private int validShots;
 		private int repeatedShots;
 		private int missedShots;
