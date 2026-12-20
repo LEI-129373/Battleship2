@@ -7,11 +7,13 @@ WORKDIR /app
 
 # Copy pom.xml first so Maven dependency layer is cached between builds
 COPY pom.xml .
-RUN mvn dependency:go-offline -q
+RUN mkdir -p /root/.m2 && \
+    printf '<settings><mirrors><mirror><id>google-maven-central</id><name>GCS Maven Central mirror</name><url>https://maven-central.storage-download.googleapis.com/maven2/</url><mirrorOf>central</mirrorOf></mirror></mirrors></settings>\n' > /root/.m2/settings.xml
+RUN mvn -B dependency:go-offline -q
 
 # Copy source and build the fat JAR (skipping tests for the image build)
 COPY src ./src
-RUN mvn clean package -DskipTests -q
+RUN mvn -B clean package -DskipTests -q
 
 # ── Stage 2: Run ──────────────────────────────────────────────────────────────
 FROM eclipse-temurin:21-jre-alpine
