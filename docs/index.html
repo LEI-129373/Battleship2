@@ -35,6 +35,10 @@
   .video{display:inline-flex;align-items:center;gap:10px;background:#c4302b;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600}
   .video:hover{background:#a52824}
   footer{text-align:center;color:var(--muted);font-size:.88rem;padding:20px}
+  .live{border:2px solid var(--gold);background:linear-gradient(135deg,#fff7e0,#fff)}
+  .live-url{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;word-break:break-all}
+  .live-url:hover{background:var(--wave)}
+  .note{color:var(--muted);font-size:.92rem}
 </style>
 </head>
 <body>
@@ -48,11 +52,23 @@
     <span class="badge">🐳 Docker</span>
     <span class="badge">⚙️ GitHub Actions</span>
     <span class="badge">📄 MIT</span>
+    <span class="badge">🚀 Online no SnapDeploy</span>
   </div>
   <svg viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#e8f1f8" d="M0,32 C240,64 480,0 720,24 C960,48 1200,8 1440,32 L1440,60 L0,60 Z"/></svg>
 </header>
 
 <main>
+
+  <section class="live">
+    <h2>🚀 Aplicação em produção (SnapDeploy)</h2>
+    <p>O servidor do jogo está disponível publicamente em:</p>
+    <p><a class="live-url" href="https://battleship-tp03-ad4eb.containers.snapdeploy.app" target="_blank" rel="noopener">https://battleship-tp03-ad4eb.containers.snapdeploy.app</a></p>
+    <p>A aplicação é uma <strong>API REST</strong> (Spring Boot), sem página web: ao abrir o URL no navegador aparece uma página de erro, o que é normal. Para jogar contra o servidor, siga o guia <a href="https://github.com/LEI-129373/Battleship2/blob/main/STUDENT_API.md"><code>STUDENT_API.md</code></a>, começando pelo registo:</p>
+    <pre><code>curl -X POST https://battleship-tp03-ad4eb.containers.snapdeploy.app/register \
+  -H "Content-Type: application/json" \
+  -d '{"playerName":"OSeuNome","callbackUrl":"http://o-seu-ip:9090"}'</code></pre>
+    <p class="note">⏱️ O servidor está alojado no plano gratuito do SnapDeploy: adormece após 15 minutos sem uso, e o primeiro pedido depois disso pode demorar cerca de 1 minuto a responder.</p>
+  </section>
 
   <section>
     <h2>📚 Documentação</h2>
